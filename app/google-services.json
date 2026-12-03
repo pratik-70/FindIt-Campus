@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "57227810417",
+    "project_id": "reclaimai-f3d89",
+    "storage_bucket": "reclaimai-f3d89.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:57227810417:android:89db54634212cdb50e6dd0",
+        "android_client_info": {
+          "package_name": "com.example.reclaimai"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBxx1peFnUGPC4Ok_X9RH8xEA8lc3y8_BU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
