@@ -33,6 +33,8 @@ sealed class BottomNavTab(val route: String, val title: String, val icon: androi
 
 @Composable
 fun MainScaffold(
+    isDarkTheme: Boolean = false,
+    onThemeChanged: (Boolean) -> Unit = {},
     onLogout: () -> Unit,
     onNavigateDetails: (String) -> Unit
 ) {
@@ -114,10 +116,15 @@ fun MainScaffold(
                     ReportScreen(onBack = { navController.popBackStack() })
                 }
                 composable(BottomNavTab.Matches.route) {
-                    MatchesScreen(onBack = { navController.popBackStack() })
+                    MatchesScreen(
+                        onBack = { navController.popBackStack() },
+                        onItemClick = { itemId -> onNavigateDetails(itemId) }
+                    )
                 }
                 composable(BottomNavTab.Profile.route) {
                     ProfileScreen(
+                        isDarkTheme = isDarkTheme,
+                        onThemeChanged = onThemeChanged,
                         onBack = { navController.popBackStack() },
                         onLogout = onLogout
                     )

@@ -1,30 +1,16 @@
-# Walkthrough - ReclaimAI Modern SaaS UI/UX Overhaul
+# Walkthrough - Dynamic User-Item AI Matching
 
-We have successfully redesigned **ReclaimAI** into a professional, modern SaaS visual identity with a deep-navy and white aesthetic, persistent bottom navigation, and polished Material 3 screens.
+We have successfully implemented **Dynamic User-Item AI Matching** in ReclaimAI.
 
 ## Accomplishments
 
-### 1. Modern SaaS Visual Identity & Theme (`Color.kt`, `Theme.kt`)
-- Applied the exact SaaS color palette:
-  - **Primary**: `#142B4A` (Deep Navy)
-  - **Secondary**: `#3478F6` (SaaS Blue)
-  - **Accent**: `#36C6D9` (Cyan)
-  - **Background**: `#F5F8FC` (Light SaaS Background)
-- Centralized Material 3 theme with rounded white cards (`16.dp`), clean spacing, and modern typography.
+### 1. Dynamic Matching Engine (`ItemRepository.kt`)
+- When any user reports a new **Lost** or **Found** item, the system automatically scans active listings of the opposite report type in Cloud Firestore.
+- It calculates semantic similarity across category overlap, name keywords, and campus location proximity.
+- When a match score of `>= 50%` is reached, it dynamically generates a real `Match` document and stores it in Firestore.
 
-### 2. Persistent Bottom Navigation (`MainScaffold.kt`)
-- Implemented a 5-tab bottom navigation bar:
-  - **Home** (Dashboard)
-  - **Explore** (Search & Discovery)
-  - **Report** (Prominently styled action)
-  - **AI Matches** (Intelligent matching engine view)
-  - **Profile** (User account & stats)
+### 2. Real-Time AI Matches (`MatchRepository.kt`)
+- The `MatchRepository` fetches user-generated matches from Firestore, displaying real AI match scores, side-by-side comparisons, explanations, and claim buttons on the **AI Matches** screen.
 
-### 3. Screen Redesigns
-- **Login / Auth Screen**: Clean card container with deep navy branding and rounded text fields.
-- **Home Dashboard**: Personalized greeting avatar, interactive search bar card, Lost vs. Found quick action banners, category shortcut chips, and AI Match ready banner.
-- **AI Matches, Search & Profile Screens**: Styled with consistent SaaS design cards, empty states, and smooth interactions.
-
-### 4. Build Verification
-- Added Material Icons dependencies (`material-icons-core` and `material-icons-extended`).
-- Verified successful compilation with **`BUILD SUCCESSFUL`**.
+### 3. Build Verification
+- Tested and verified successful compilation with **`BUILD SUCCESSFUL`**.

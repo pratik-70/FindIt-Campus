@@ -3,6 +3,10 @@ package com.example.reclaimai.presentation.profile
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.DarkMode
+import androidx.compose.material.icons.filled.LightMode
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -17,7 +21,12 @@ import kotlinx.coroutines.tasks.await
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ProfileScreen(onBack: () -> Unit, onLogout: () -> Unit) {
+fun ProfileScreen(
+    isDarkTheme: Boolean = false,
+    onThemeChanged: (Boolean) -> Unit = {},
+    onBack: () -> Unit,
+    onLogout: () -> Unit
+) {
     var userProfile by remember { mutableStateOf<User?>(null) }
     val firebaseUser = FirebaseAuth.getInstance().currentUser
 
@@ -30,8 +39,7 @@ fun ProfileScreen(onBack: () -> Unit, onLogout: () -> Unit) {
                     .get()
                     .await()
                 userProfile = doc.toObject(User::class.java)
-            } catch (e: Exception) {
-                // Fallback
+            } catch (_: Exception) {
             }
         }
     }
@@ -45,8 +53,12 @@ fun ProfileScreen(onBack: () -> Unit, onLogout: () -> Unit) {
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("User Profile") },
-                navigationIcon = { TextButton(onClick = onBack) { Text("Back") } },
+                title = { Text("User Profile & Settings") },
+                navigationIcon = {
+                    IconButton(onClick = onBack) {
+                        Icon(Icons.Default.ArrowBack, contentDescription = "Back")
+                    }
+                },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background)
             )
         },
@@ -60,11 +72,11 @@ fun ProfileScreen(onBack: () -> Unit, onLogout: () -> Unit) {
             verticalArrangement = Arrangement.spacedBy(16.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(4.dp))
             Surface(
                 shape = CircleShape,
                 color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.size(80.dp),
+                modifier = Modifier.size(76.dp),
                 shadowElevation = 4.dp
             ) {
                 Box(contentAlignment = Alignment.Center) {
@@ -77,11 +89,12 @@ fun ProfileScreen(onBack: () -> Unit, onLogout: () -> Unit) {
                 }
             }
 
-            Text(text = name, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-            Text(text = email, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(text = name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+            Text(text = email, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
 
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(4.dp))
 
+            // User Info Card
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(16.dp),
@@ -91,23 +104,56 @@ fun ProfileScreen(onBack: () -> Unit, onLogout: () -> Unit) {
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(20.dp),
+                        .padding(16.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                        Text("College / Institution", color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        Text(college, fontWeight = FontWeight.Bold)
+                        Text("College / Institution", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+                        Text(college, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodySmall)
                     }
-                    HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.3f))
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.2f))
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                        Text("Student ID", color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        Text(studentId, fontWeight = FontWeight.Bold)
+                        Text("Student ID", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+                        Text(studentId, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodySmall)
                     }
-                    HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.3f))
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.2f))
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                        Text("Role", color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        Text(userProfile?.role?.replaceFirstChar { it.uppercase() } ?: "Student", fontWeight = FontWeight.Bold)
+                        Text("Role", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+                        Text(userProfile?.role?.replaceFirstChar { it.uppercase() } ?: "Student", fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodySmall)
                     }
+                }
+            }
+
+            // Theme Setting Card
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(16.dp),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(16.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(
+                            imageVector = if (isDarkTheme) Icons.Default.DarkMode else Icons.Default.LightMode,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.secondary
+                        )
+                        Spacer(modifier = Modifier.width(12.dp))
+                        Column {
+                            Text("Appearance", fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodyMedium)
+                            Text(if (isDarkTheme) "Dark Theme" else "Light Theme", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                    }
+                    Switch(
+                        checked = isDarkTheme,
+                        onCheckedChange = { onThemeChanged(it) }
+                    )
                 }
             }
 

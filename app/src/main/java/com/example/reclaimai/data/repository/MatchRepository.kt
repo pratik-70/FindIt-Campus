@@ -14,7 +14,8 @@ class MatchRepository {
                 .orderBy("matchScore", Query.Direction.DESCENDING)
                 .get()
                 .await()
-            Result.success(snapshot.toObjects(Match::class.java))
+            val matches = snapshot.toObjects(Match::class.java)
+            Result.success(matches)
         } catch (e: Exception) {
             Result.failure(e)
         }

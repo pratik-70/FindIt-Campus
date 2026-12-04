@@ -10,7 +10,11 @@ import com.example.reclaimai.presentation.auth.RegisterScreen
 import com.example.reclaimai.presentation.details.ItemDetailsScreen
 
 @Composable
-fun NavGraph(navController: NavHostController = rememberNavController()) {
+fun NavGraph(
+    navController: NavHostController = rememberNavController(),
+    isDarkTheme: Boolean = false,
+    onThemeChanged: (Boolean) -> Unit = {}
+) {
     NavHost(
         navController = navController,
         startDestination = Screen.Login.route
@@ -29,6 +33,8 @@ fun NavGraph(navController: NavHostController = rememberNavController()) {
         }
         composable(Screen.Main.route) {
             MainScaffold(
+                isDarkTheme = isDarkTheme,
+                onThemeChanged = onThemeChanged,
                 onLogout = { navController.navigate(Screen.Login.route) { popUpTo(0) { inclusive = true } } },
                 onNavigateDetails = { itemId -> navController.navigate(Screen.Details.createRoute(itemId)) }
             )

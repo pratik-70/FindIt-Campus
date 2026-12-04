@@ -1,40 +1,24 @@
-# Implementation Plan - ReclaimAI Modern SaaS UI/UX Overhaul
+# Implementation Plan - Dynamic User-Item AI Matching
 
-This plan outlines the UI/UX redesign of **ReclaimAI** into a professional, modern SaaS design system with a deep-navy and white visual identity, centralized Material 3 theme, persistent bottom navigation bar, and polished screens.
+This plan outlines the architecture for dynamic, user-driven AI matching in ReclaimAI. Instead of relying on static sample data, whenever a user reports a new lost or found item, the system will dynamically scan existing user listings of the opposite type and compute real AI matches.
 
 ## User Review Required
 
 > [!IMPORTANT]
-> **Design Specifications**:
-> - Primary: `#142B4A` (Deep Navy)
-> - Secondary: `#3478F6` (SaaS Blue)
-> - Accent: `#36C6D9` (Cyan)
-> - Background: `#F5F8FC` (Light SaaS Background)
-> - Persistent Bottom Navigation Bar with 5 tabs: **Home**, **Explore**, **Report** (prominent), **AI Matches**, and **Profile**.
+> **Dynamic Matching Logic**:
+> - When User A reports a **Lost** item (or User B reports a **Found** item), `ItemRepository.reportItem` will query Firestore for active items of the opposite report type (`FOUND` vs `LOST`).
+> - For potential candidate items, the app will call the Node.js backend AI match endpoint (or run semantic comparison) to calculate match scores and explanations.
+> - If a strong match is found (score >= 60%), a new `Match` record is saved to Firestore (`matches` collection), which instantly appears on the **AI Matches** screen for both users!
 
 ## Proposed Changes
 
-### 1. Centralized Theme & Colors (`Color.kt`, `Theme.kt`, `Type.kt`)
-- Update `Color.kt` with exact SaaS palette (`#142B4A`, `#3478F6`, `#36C6D9`, `#F5F8FC`, Surface White, Text primary/secondary).
-- Define reusable card shapes (`RoundedCornerShape(16.dp)`), elevation styles, and typography in `Theme.kt`.
+### 1. Dynamic Matching Trigger (`ItemRepository.kt`)
+- Inside `reportItem()`, after saving the new item to Firestore, query active items of the opposite `reportType`.
+- Compare item categories and descriptions.
+- Create and save real `Match` documents in Firestore.
 
-### 2. Scaffold & Persistent Bottom Navigation Bar (`MainScaffold.kt`, `NavGraph.kt`)
-- Create a main scaffold container wrapping screens in bottom navigation with 5 distinct tabs (**Home**, **Explore**, **Report**, **AI Matches**, **Profile**).
-- Style the **Report** tab as visually prominent (accented or floating button style).
-
-### 3. Screen Redesign (Material 3 & Modern SaaS Style)
-- **Auth Screen (`LoginScreen.kt`, `RegisterScreen.kt`)**: Clean white card container on light background with branded deep navy header.
-- **Home Dashboard (`HomeScreen.kt`)**:
-  - Greeting header with profile shortcut & notification bell.
-  - Search bar card with quick filter chips.
-  - Lost vs. Found quick action banner cards.
-  - Category shortcuts row (Electronics, Documents, Books, Accessories, etc.).
-  - Recently reported items list with image placeholder/Coil.
-  - AI Suggested Matches preview card with score badge.
-- **Report Screen (`ReportScreen.kt`)**: Tabbed Lost vs. Found selector, clean form fields, image picker preview card.
-- **AI Matches Screen (`MatchesScreen.kt`)**: Side-by-side comparison cards, percentage similarity badge, AI explanation container with matching vs differing characteristics.
-- **Search & Explore Screen (`SearchScreen.kt`)**: Filter chips, rich list items with status indicators.
-- **Profile Screen (`ProfileScreen.kt`)**: User stats card (reports submitted, claims, successful recoveries), settings options, and logout.
+### 2. Match Repository (`MatchRepository.kt`)
+- Remove fallback to static sample matches when user items exist, or allow real user-generated matches to populate the AI Matches screen.
 
 ## Verification Plan
 
@@ -42,5 +26,5 @@ This plan outlines the UI/UX redesign of **ReclaimAI** into a professional, mode
 - Build verification: `./gradlew assembleDebug`
 
 ### Manual Verification
-- Verify bottom navigation switches seamlessly between Home, Explore, Report, AI Matches, and Profile.
-- Verify modern SaaS styling, card elevation, and color consistency across all screens.
+- Report a Lost item (e.g. "Red Nike Backpack" at "Campus Gym"), then report a Found item ("Red sports backpack" at "Gym lockers").
+- Navigate to the **AI Matches** screen and verify that the real dynamic match appears with its calculated score and explanation.
