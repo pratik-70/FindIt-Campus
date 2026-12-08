@@ -6,6 +6,7 @@ data class User(
     val email: String = "",
     val college: String = "",
     val studentId: String = "",
+    val contactNumber: String = "",
     val role: String = "student", // student or admin
     val profileImage: String = "",
     val createdAt: Long = System.currentTimeMillis()

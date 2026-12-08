@@ -9,6 +9,7 @@ import androidx.compose.material.icons.filled.Badge
 import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Phone
 import androidx.compose.material.icons.filled.School
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -31,6 +32,7 @@ fun RegisterScreen(
     var password by remember { mutableStateOf("") }
     var college by remember { mutableStateOf("") }
     var studentId by remember { mutableStateOf("") }
+    var contactNumber by remember { mutableStateOf("") }
     var errorMessage by remember { mutableStateOf<String?>(null) }
     var isLoading by remember { mutableStateOf(false) }
 
@@ -149,18 +151,27 @@ fun RegisterScreen(
                         modifier = Modifier.fillMaxWidth()
                     )
 
+                    OutlinedTextField(
+                        value = contactNumber,
+                        onValueChange = { contactNumber = it },
+                        label = { Text("Contact Phone Number") },
+                        leadingIcon = { Icon(Icons.Default.Phone, contentDescription = null) },
+                        shape = RoundedCornerShape(12.dp),
+                        modifier = Modifier.fillMaxWidth()
+                    )
+
                     Spacer(modifier = Modifier.height(4.dp))
 
                     Button(
                         onClick = {
-                            if (email.isBlank() || password.isBlank() || name.isBlank()) {
-                                errorMessage = "Please fill in all required fields."
+                            if (email.isBlank() || password.isBlank() || name.isBlank() || contactNumber.isBlank()) {
+                                errorMessage = "Please fill in all required fields including contact number."
                                 return@Button
                             }
                             isLoading = true
                             errorMessage = null
                             scope.launch {
-                                val result = authRepo.register(name, email, password, college, studentId)
+                                val result = authRepo.register(name, email, password, college, studentId, contactNumber)
                                 isLoading = false
                                 if (result.isSuccess) {
                                     onRegisterSuccess()

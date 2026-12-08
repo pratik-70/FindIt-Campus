@@ -1,5 +1,7 @@
 package com.example.reclaimai.presentation.details
 
+import android.content.Intent
+import android.net.Uri
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -7,16 +9,18 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.LocationOn
+import androidx.compose.material.icons.filled.Phone
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import com.example.reclaimai.data.model.Claim
 import com.example.reclaimai.data.model.Item
+import com.example.reclaimai.data.model.User
 import com.example.reclaimai.data.repository.ClaimRepository
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
@@ -36,6 +40,7 @@ fun ItemDetailsScreen(itemId: String, onBack: () -> Unit) {
     val claimRepository = remember { ClaimRepository() }
     val scope = rememberCoroutineScope()
     val firebaseUser = FirebaseAuth.getInstance().currentUser
+    val context = LocalContext.current
 
     LaunchedEffect(itemId) {
         try {
@@ -44,7 +49,24 @@ fun ItemDetailsScreen(itemId: String, onBack: () -> Unit) {
                 .document(itemId)
                 .get()
                 .await()
-            item = doc.toObject(Item::class.java)
+            var loadedItem = doc.toObject(Item::class.java)
+
+            // Fallback: if userContactNumber is blank, fetch reporter's profile contactNumber from users collection
+            if (loadedItem != null && loadedItem.userContactNumber.isBlank() && loadedItem.userId.isNotBlank()) {
+                try {
+                    val userDoc = FirebaseFirestore.getInstance()
+                        .collection("users")
+                        .document(loadedItem.userId)
+                        .get()
+                        .await()
+                    val userObj = userDoc.toObject(User::class.java)
+                    if (userObj != null && userObj.contactNumber.isNotBlank()) {
+                        loadedItem = loadedItem.copy(userContactNumber = userObj.contactNumber)
+                    }
+                } catch (_: Exception) {
+                }
+            }
+            item = loadedItem
         } catch (_: Exception) {
         }
         isLoading = false
@@ -78,7 +100,7 @@ fun ItemDetailsScreen(itemId: String, onBack: () -> Unit) {
                     .fillMaxSize()
                     .padding(padding)
                     .verticalScroll(rememberScrollState())
-                    .imePadding() // Ensures input field appears above keyboard
+                    .imePadding()
                     .padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
@@ -163,6 +185,23 @@ fun ItemDetailsScreen(itemId: String, onBack: () -> Unit) {
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
+
+                        if (item!!.userContactNumber.isNotBlank()) {
+                            Spacer(modifier = Modifier.height(4.dp))
+                            Button(
+                                onClick = {
+                                    val intent = Intent(Intent.ACTION_DIAL, Uri.parse("tel:${item!!.userContactNumber}"))
+                                    context.startActivity(intent)
+                                },
+                                shape = RoundedCornerShape(10.dp),
+                                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.tertiary),
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Icon(Icons.Default.Phone, contentDescription = null, modifier = Modifier.size(18.dp))
+                                Spacer(modifier = Modifier.width(8.dp))
+                                Text("Call / Contact Reporter (${item!!.userContactNumber})", fontWeight = FontWeight.Bold)
+                            }
+                        }
                     }
                 }
 
@@ -227,7 +266,7 @@ fun ItemDetailsScreen(itemId: String, onBack: () -> Unit) {
                                     val result = claimRepository.submitClaim(claim)
                                     isSubmitting = false
                                     if (result.isSuccess) {
-                                        successMessage = "Ownership claim submitted successfully!"
+                               		successMessage = "Ownership claim submitted successfully!"
                                     } else {
                                         errorMessage = result.exceptionOrNull()?.localizedMessage ?: "Failed to submit claim"
                                     }

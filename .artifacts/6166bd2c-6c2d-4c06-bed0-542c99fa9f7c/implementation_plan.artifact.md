@@ -1,24 +1,27 @@
-# Implementation Plan - Dynamic User-Item AI Matching
+# Implementation Plan - "My Listed Items / My Reports" Screen
 
-This plan outlines the architecture for dynamic, user-driven AI matching in ReclaimAI. Instead of relying on static sample data, whenever a user reports a new lost or found item, the system will dynamically scan existing user listings of the opposite type and compute real AI matches.
+This plan outlines adding a dedicated **"My Reports"** screen where users can view, track, and manage only their own reported lost and found items.
 
 ## User Review Required
 
 > [!IMPORTANT]
-> **Dynamic Matching Logic**:
-> - When User A reports a **Lost** item (or User B reports a **Found** item), `ItemRepository.reportItem` will query Firestore for active items of the opposite report type (`FOUND` vs `LOST`).
-> - For potential candidate items, the app will call the Node.js backend AI match endpoint (or run semantic comparison) to calculate match scores and explanations.
-> - If a strong match is found (score >= 60%), a new `Match` record is saved to Firestore (`matches` collection), which instantly appears on the **AI Matches** screen for both users!
+> **My Reports Feature**:
+> 1. **My Reports Screen (`MyReportsScreen.kt`)**: Query Cloud Firestore for items where `userId == currentUser.uid`. Display them in a clean SaaS list with status badges (Active, Claimed, Returned).
+> 2. **Profile Integration**: Add a prominent **"My Listed Items & Reports"** button in `ProfileScreen.kt` so users can easily access their own reports.
+> 3. **Item Management**: Allow users to view details or delete/mark their own active reports as returned.
 
 ## Proposed Changes
 
-### 1. Dynamic Matching Trigger (`ItemRepository.kt`)
-- Inside `reportItem()`, after saving the new item to Firestore, query active items of the opposite `reportType`.
-- Compare item categories and descriptions.
-- Create and save real `Match` documents in Firestore.
+### 1. My Reports Screen (`MyReportsScreen.kt`)
+- Query Firestore `items` collection filtering by `userId`.
+- Display items with image, title, report type (LOST/FOUND), and status.
+- Add back navigation and empty state.
 
-### 2. Match Repository (`MatchRepository.kt`)
-- Remove fallback to static sample matches when user items exist, or allow real user-generated matches to populate the AI Matches screen.
+### 2. Profile Screen Integration (`ProfileScreen.kt`)
+- Add **"My Listed Items & Reports"** card button in `ProfileScreen.kt` that navigates to `MyReportsScreen`.
+
+### 3. Navigation Graph (`NavGraph.kt`, `Screen.kt`)
+- Add `Screen.MyReports` route to allow navigation.
 
 ## Verification Plan
 
@@ -26,5 +29,5 @@ This plan outlines the architecture for dynamic, user-driven AI matching in Recl
 - Build verification: `./gradlew assembleDebug`
 
 ### Manual Verification
-- Report a Lost item (e.g. "Red Nike Backpack" at "Campus Gym"), then report a Found item ("Red sports backpack" at "Gym lockers").
-- Navigate to the **AI Matches** screen and verify that the real dynamic match appears with its calculated score and explanation.
+- Navigate to Profile -> My Listed Items & Reports.
+- Verify that only items reported by the currently logged-in user are shown.

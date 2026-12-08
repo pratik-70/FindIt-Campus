@@ -12,6 +12,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AddPhotoAlternate
 import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.Phone
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -22,9 +23,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import com.example.reclaimai.data.model.Item
+import com.example.reclaimai.data.model.User
 import com.example.reclaimai.data.repository.ItemRepository
 import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.firestore.FirebaseFirestore
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.tasks.await
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -35,6 +39,7 @@ fun ReportScreen(onBack: () -> Unit) {
     var description by remember { mutableStateOf("") }
     var location by remember { mutableStateOf("") }
     var eventDate by remember { mutableStateOf("") }
+    var contactNumber by remember { mutableStateOf("") }
     var imageUri by remember { mutableStateOf<Uri?>(null) }
     var isLoading by remember { mutableStateOf(false) }
     var errorMessage by remember { mutableStateOf<String?>(null) }
@@ -43,6 +48,23 @@ fun ReportScreen(onBack: () -> Unit) {
     val itemRepository = remember { ItemRepository() }
     val scope = rememberCoroutineScope()
     val firebaseUser = FirebaseAuth.getInstance().currentUser
+
+    LaunchedEffect(firebaseUser) {
+        if (firebaseUser != null) {
+            try {
+                val doc = FirebaseFirestore.getInstance()
+                    .collection("users")
+                    .document(firebaseUser.uid)
+                    .get()
+                    .await()
+                val user = doc.toObject(User::class.java)
+                if (user != null && user.contactNumber.isNotBlank()) {
+                    contactNumber = user.contactNumber
+                }
+            } catch (_: Exception) {
+            }
+        }
+    }
 
     val launcher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.GetContent()
@@ -69,6 +91,7 @@ fun ReportScreen(onBack: () -> Unit) {
                 .fillMaxSize()
                 .padding(padding)
                 .verticalScroll(rememberScrollState())
+                .imePadding()
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
@@ -191,12 +214,21 @@ fun ReportScreen(onBack: () -> Unit) {
                 modifier = Modifier.fillMaxWidth()
             )
 
+            OutlinedTextField(
+                value = contactNumber,
+                onValueChange = { contactNumber = it },
+                label = { Text("Contact Phone Number (For Direct Call)") },
+                leadingIcon = { Icon(Icons.Default.Phone, contentDescription = null) },
+                shape = RoundedCornerShape(12.dp),
+                modifier = Modifier.fillMaxWidth()
+            )
+
             Spacer(modifier = Modifier.height(8.dp))
 
             Button(
                 onClick = {
-                    if (itemName.isBlank() || description.isBlank() || location.isBlank()) {
-                        errorMessage = "Please fill in all required fields."
+                    if (itemName.isBlank() || description.isBlank() || location.isBlank() || contactNumber.isBlank()) {
+                        errorMessage = "Please fill in all required fields including contact number."
                         return@Button
                     }
                     isLoading = true
@@ -205,6 +237,7 @@ fun ReportScreen(onBack: () -> Unit) {
                         val item = Item(
                             userId = firebaseUser?.uid ?: "anonymous",
                             userName = firebaseUser?.displayName ?: "Campus Student",
+                            userContactNumber = contactNumber,
                             itemName = itemName,
                             category = category,
                             description = description,

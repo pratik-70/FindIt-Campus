@@ -1,11 +1,13 @@
-# Task List - Dynamic User-Item AI Matching
+# Task List - "My Listed Items / My Reports" Screen
 
-- [x] Phase 1: Implement Dynamic Matching Logic (`ItemRepository.kt`)
-    - [x] Add automatic candidate scanning of opposite report type items (`LOST` vs `FOUND`) upon reporting a new item
-    - [x] Calculate semantic similarity score based on category, name keywords, and location overlap
-    - [x] Automatically generate and save real `Match` documents in Firestore `matches` collection
-- [x] Phase 2: Update Match Repository (`MatchRepository.kt`)
-    - [x] Fetch real user-generated matches from Firestore `matches` collection
-- [x] Phase 3: Verification & Walkthrough
+- [x] Phase 1: Add Screen Route (`Screen.kt`)
+    - [x] Add `object MyReports : Screen("my_reports")` in `Screen.kt`
+- [x] Phase 2: Create My Reports Screen (`MyReportsScreen.kt`)
+    - [x] Create `MyReportsScreen.kt` querying Firestore for items where `userId == currentUser.uid`
+    - [x] Display list of user's listed items with status badges and deletion/details actions
+- [x] Phase 3: Integrate with Profile & Navigation (`ProfileScreen.kt`, `MainScaffold.kt`)
+    - [x] Add "My Listed Items & Reports" button card in `ProfileScreen.kt`
+    - [x] Add route handler in `MainScaffold.kt`
+- [x] Phase 4: Verification & Walkthrough
     - [x] Test build compilation (`assembleDebug`)
     - [x] Create `walkthrough.artifact.md`

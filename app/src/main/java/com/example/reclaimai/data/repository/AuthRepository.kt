@@ -23,7 +23,7 @@ class AuthRepository {
         }
     }
 
-    suspend fun register(name: String, email: String, pass: String, college: String, studentId: String): Result<User> {
+    suspend fun register(name: String, email: String, pass: String, college: String, studentId: String, contactNumber: String): Result<User> {
         return try {
             val result = auth.createUserWithEmailAndPassword(email, pass).await()
             val uid = result.user?.uid ?: throw Exception("User UID null")
@@ -33,6 +33,7 @@ class AuthRepository {
                 email = email,
                 college = college,
                 studentId = studentId,
+                contactNumber = contactNumber,
                 role = "student"
             )
             firestore.collection("users").document(uid).set(user).await()

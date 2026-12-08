@@ -22,6 +22,7 @@ import com.example.reclaimai.presentation.report.ReportScreen
 import com.example.reclaimai.presentation.matches.MatchesScreen
 import com.example.reclaimai.presentation.search.SearchScreen
 import com.example.reclaimai.presentation.profile.ProfileScreen
+import com.example.reclaimai.presentation.profile.MyReportsScreen
 
 sealed class BottomNavTab(val route: String, val title: String, val icon: androidx.compose.ui.graphics.vector.ImageVector) {
     object Home : BottomNavTab("home_tab", "Home", Icons.Default.Home)
@@ -125,8 +126,15 @@ fun MainScaffold(
                     ProfileScreen(
                         isDarkTheme = isDarkTheme,
                         onThemeChanged = onThemeChanged,
+                        onNavigateMyReports = { navController.navigate(Screen.MyReports.route) },
                         onBack = { navController.popBackStack() },
                         onLogout = onLogout
+                    )
+                }
+                composable(Screen.MyReports.route) {
+                    MyReportsScreen(
+                        onBack = { navController.popBackStack() },
+                        onItemClick = { itemId -> onNavigateDetails(itemId) }
                     )
                 }
             }

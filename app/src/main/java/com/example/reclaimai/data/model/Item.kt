@@ -4,6 +4,7 @@ data class Item(
     val itemId: String = "",
     val userId: String = "",
     val userName: String = "",
+    val userContactNumber: String = "",
     val itemName: String = "",
     val category: String = "",
     val description: String = "",
